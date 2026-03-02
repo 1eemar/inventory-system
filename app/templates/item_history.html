@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-3">Item History</h3>
+
+<div class="card p-3 mb-3">
+    <strong>{{ item.name }}</strong><br>
+    Barcode: {{ item.barcode }}<br>
+    Current Stock: {{ item.current_stock }}
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Date</th>
+            <th>Document</th>
+            <th>Type</th>
+            <th class="text-center">Qty</th>
+            <th class="text-end">Unit Cost</th>
+            <th class="text-end">Total</th>
+            <th>User</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for h in history %}
+        <tr>
+            <td>{{ h.date.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ h.doc }}</td>
+
+            <td>
+                {% if h.type == "OUT" %}
+                    <span class="badge bg-danger">OUT</span>
+                {% else %}
+                    <span class="badge bg-success">IN</span>
+                {% endif %}
+            </td>
+
+            <td class="text-center">{{ h.qty }}</td>
+            <td class="text-end">{{ "%.2f"|format(h.unit_cost) }}</td>
+            <td class="text-end">{{ "%.2f"|format(h.total) }}</td>
+            <td>{{ h.user }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="/items" class="btn btn-secondary">Back</a>
+
+{% endblock %}

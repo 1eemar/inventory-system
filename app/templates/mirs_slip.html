@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MIRS Form</title>
+
+MRIS #: {{ mris.mris_number }}
+Date: {{ mris.created_at.strftime('%Y-%m-%d') }}
+Cost Center: {{ mris.cost_center }}
+End User: {{ mris.end_user }}
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+        }
+
+        .copy-section {
+            margin-bottom: 40px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td, th {
+            border: 1px solid #000;
+            padding: 4px;
+        }
+
+        .no-border td {
+            border: none;
+        }
+
+        .center { text-align: center; }
+        .right { text-align: right; }
+
+        .copy-label {
+            text-align: right;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .page-break {
+            page-break-after: always;
+        }
+
+        @media print {
+            .page-break {
+                page-break-after: always;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% for copy in ["ORIGINAL - WAREHOUSE", "DUPLICATE - ACCOUNTING", "TRIPLICATE - REQUESTOR"] %}
+
+<div class="copy-section">
+
+    <div class="copy-label">{{ copy }}</div>
+
+    <br>
+
+    <table>
+        <tr>
+            <th>Item No</th>
+            <th>Qty</th>
+            <th>U/M</th>
+            <th>Description</th>
+            <th>Account Code</th>
+            <th>Qty Issued</th>
+            <th>Unit Cost</th>
+            <th>Total Amount</th>
+            <th>Remarks</th>
+        </tr>
+
+        {% for line in mris.items %}
+        <tr>
+            <td class="center">{{ loop.index }}</td>
+            <td class="center">{{ line.quantity }}</td>
+            <td class="center">{{ line.item.unit_of_measure }}</td>
+            <td>{{ line.item.name }}</td>
+            <td>{{ line.item.gl_account }}</td>
+            <td class="center">{{ line.quantity }}</td>
+            <td class="right">{{ "%.2f"|format(line.unit_cost) }}</td>
+            <td class="right">{{ "%.2f"|format(line.total_amount) }}</td>
+            <td>{{ mris.reference }}</td>
+        </tr>
+        {% endfor %}
+
+        {% for i in range(8 - mris.items|length) %}
+        <tr>
+            <td>&nbsp;</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td></td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+
+    <table class="no-border">
+        <tr>
+            <td><strong>Purpose:</strong> {{ mris.reference }}</td>
+            <td class="right"><strong>Cost Center:</strong> {{ mris.cost_center }}</td>
+        </tr>
+    </table>
+
+    <br><br>
+
+    <table>
+        <tr>
+            <td>Requested By: {{ mris.user.username }}</td>
+            <td>Approved By: __________________</td>
+            <td>Issued By: {{ mris.user.username }}</td>
+            <td>Received By: __________________</td>
+        </tr>
+    </table>
+
+</div>
+
+{% if not loop.last %}
+<div class="page-break"></div>
+{% endif %}
+
+{% endfor %}
+
+<script>
+window.onload = function() {
+    window.print();
+};
+
+window.onafterprint = function() {
+    window.location.href = "/mirs";
+};
+</script>
+</body>
+</html>

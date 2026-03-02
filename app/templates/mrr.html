@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-4">Material Receiving Report (MRR)</h3>
+
+<form method="post" action="/mrr">
+
+    <div class="mb-3">
+        <label>Search Item</label>
+        <input type="text" id="itemSearch" class="form-control mb-2" placeholder="Type barcode or name...">
+        <div class="list-group" id="autocompleteResults"></div>
+        <input type="hidden" name="item_id" id="selectedItemId" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Quantity Received</label>
+        <input type="number" step="0.01" name="quantity" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Unit Cost</label>
+        <input type="number" step="0.01" name="unit_cost" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Supplier</label>
+        <input type="text" name="supplier" class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>Reference</label>
+        <input type="text" name="reference" class="form-control">
+    </div>
+
+    <button class="btn btn-success">Receive Stock</button>
+
+</form>
+
+<script id="items-data" type="application/json">
+{{ items | tojson | safe }}
+</script>
+<script>
+searchInput.addEventListener("input", function() {
+    selectedInput.value = "";   // reset if user types again
+});
+
+document.querySelector("form").addEventListener("submit", function(e) {
+
+    if (!selectedInput.value) {
+        alert("Please select an item from the list.");
+        e.preventDefault();
+        return;
+    }
+
+});
+</script>
+<script>
+const items = JSON.parse(
+    document.getElementById("items-data").textContent
+);
+
+const searchInput = document.getElementById("itemSearch");
+const resultsContainer = document.getElementById("autocompleteResults");
+const selectedInput = document.getElementById("selectedItemId");
+
+searchInput.addEventListener("input", function () {
+    let query = this.value.toLowerCase();
+    resultsContainer.innerHTML = "";
+
+    if (!query) return;
+
+    let filtered = items.filter(item =>
+        (item.barcode + " - " + item.name).toLowerCase().includes(query)
+    );
+
+    filtered.forEach(item => {
+        let div = document.createElement("button");
+        div.type = "button";
+        div.className = "list-group-item list-group-item-action";
+        div.innerText = item.barcode + " - " + item.name + " (Stock: " + item.current_stock + ")";
+
+        div.onclick = function () {
+            searchInput.value = item.barcode + " - " + item.name;
+            selectedInput.value = item.id;
+            resultsContainer.innerHTML = "";
+        };
+
+        resultsContainer.appendChild(div);
+    });
+});
+</script>
+
+{% endblock %}

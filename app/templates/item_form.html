@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-4">
+    {% if item %} Edit Item {% else %} Add Item {% endif %}
+</h3>
+
+<form method="post"
+      action="{% if item %}/items/edit/{{ item.id }}{% else %}/items/create{% endif %}">
+
+    <div class="mb-3">
+        <label>Barcode</label>
+        <input type="text" name="barcode"
+               value="{{ item.barcode if item else '' }}"
+               class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Name</label>
+        <input type="text" name="name"
+               value="{{ item.name if item else '' }}"
+               class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label>Subclass</label>
+        <input type="text" name="subclass"
+               value="{{ item.subclass if item else '' }}"
+               class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>GL Account</label>
+        <input type="text" name="gl_account"
+               value="{{ item.gl_account if item else '' }}"
+               class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>Default Location</label>
+        <input type="text" name="default_location"
+               value="{{ item.default_location if item else '' }}"
+               class="form-control">
+    </div>
+
+    <div class="mb-3">
+        <label>Unit of Measure</label>
+        <input type="text" name="unit_of_measure"
+               value="{{ item.unit_of_measure if item else '' }}"
+               class="form-control">
+    </div>
+
+    <button class="btn btn-primary">Save</button>
+    <a href="/items" class="btn btn-secondary">Back</a>
+
+</form>
+<br>
+
+{% endblock %}

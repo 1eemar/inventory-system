@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-4">Dashboard</h3>
+
+<div class="row mb-4">
+
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h5>Total Items</h5>
+            <h2>{{ total_items if total_items else 0 }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm">
+            <h5>Total Stock</h5>
+            <h2>{{ total_stock if total_stock else 0 }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<div class="card p-4 shadow-sm">
+    <h5 class="mb-3">Monthly Issued Quantity</h5>
+    <canvas id="usageChart" height="100"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const months = JSON.parse('{{ months | tojson | safe }}');
+const totals = JSON.parse('{{ totals | tojson | safe }}');
+
+if (months.length > 0) {
+
+    const ctx = document.getElementById('usageChart');
+
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: months,
+            datasets: [{
+                label: 'Monthly Issued Quantity',
+                data: totals,
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: { beginAtZero: true }
+            }
+        }
+    });
+
+} else {
+    document.getElementById('usageChart').outerHTML =
+        "<p class='text-muted'>No movement data available.</p>";
+}
+</script>
+
+{% endblock %}

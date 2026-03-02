@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-4">Stock Ledger</h3>
+
+<table class="table table-striped table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Date</th>
+            <th>Document</th>
+            <th>Type</th>
+            <th>Item</th>
+            <th class="text-center">Qty</th>
+            <th class="text-end">Unit Cost</th>
+            <th class="text-end">Total</th>
+            <th>User</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for row in ledger %}
+        <tr>
+            <td>{{ row.date.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ row.doc }}</td>
+
+            <td>
+                {% if row.type == "OUT" %}
+                    <span class="badge bg-danger">OUT</span>
+                {% else %}
+                    <span class="badge bg-success">IN</span>
+                {% endif %}
+            </td>
+
+            <td>{{ row.item }}</td>
+
+            <td class="text-center">{{ row.qty }}</td>
+            <td class="text-end">{{ "%.2f"|format(row.unit_cost) }}</td>
+            <td class="text-end">{{ "%.2f"|format(row.total) }}</td>
+            <td>{{ row.user }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-4">Material Issue Requisition Slip (MIRS)</h3>
+
+<form method="post" action="/mirs">
+
+    <!-- HEADER SECTION -->
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label>Cost Center</label>
+            <input type="text" name="cost_center" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+            <label>End User</label>
+            <input type="text" name="end_user" class="form-control" required>
+        </div>
+
+        <div class="col-md-4">
+            <label>Reference / Remarks</label>
+            <input type="text" name="reference" class="form-control">
+        </div>
+    </div>
+
+    <!-- ITEMS TABLE -->
+    <table class="table table-bordered" id="itemsTable">
+        <thead class="table-dark">
+            <tr>
+                <th style="width:35%">Item</th>
+                <th style="width:15%">Qty</th>
+                <th style="width:15%">Unit Cost</th>
+                <th style="width:15%">Total</th>
+                <th style="width:10%">Action</th>
+            </tr>
+        </thead>
+        <tbody id="itemsBody">
+        </tbody>
+    </table>
+
+    <button type="button" class="btn btn-secondary mb-3" onclick="addRow()">
+        + Add Item
+    </button>
+
+    <br>
+    <button class="btn btn-danger">Submit MRIS</button>
+
+</form>
+
+<!-- ITEMS DATA -->
+<script id="items-data" type="application/json">
+{{ items | tojson | safe }}
+</script>
+
+<script>
+const items = JSON.parse(
+    document.getElementById("items-data").textContent
+);
+
+function addRow() {
+
+    const tableBody = document.getElementById("itemsBody");
+    const row = document.createElement("tr");
+
+    let options = "";
+    items.forEach(item => {
+        options += `
+            <option value="${item.id}">
+                ${item.barcode} - ${item.name} (Stock: ${item.current_stock})
+            </option>
+        `;
+    });
+
+    row.innerHTML = `
+        <td>
+            <select name="item_id"
+                    class="form-select selectpicker"
+                    data-live-search="true"
+                    required>
+                ${options}
+            </select>
+        </td>
+
+        <td>
+            <input type="number" name="quantity"
+                class="form-control qty"
+                step="0.01" required>
+        </td>
+
+        <td>
+            <input type="number" name="unit_cost"
+                class="form-control cost"
+                step="0.01" required>
+        </td>
+
+        <td>
+            <input type="text" class="form-control total" readonly>
+        </td>
+
+        <td>
+            <button type="button" class="btn btn-sm btn-danger"
+                    onclick="removeRow(this)">X</button>
+        </td>
+    `;
+
+    tableBody.appendChild(row);
+
+    $('.selectpicker').selectpicker('refresh');
+
+    attachCalculation(row);
+}
+
+function removeRow(btn) {
+    btn.closest("tr").remove();
+}
+
+function attachCalculation(row) {
+
+    const qtyInput = row.querySelector(".qty");
+    const costInput = row.querySelector(".cost");
+    const totalField = row.querySelector(".total");
+
+    function calculate() {
+        const qty = parseFloat(qtyInput.value) || 0;
+        const cost = parseFloat(costInput.value) || 0;
+        totalField.value = (qty * cost).toFixed(2);
+    }
+
+    qtyInput.addEventListener("input", calculate);
+    costInput.addEventListener("input", calculate);
+}
+
+// Add first row automatically
+addRow();
+
+</script>
+
+{% endblock %}
